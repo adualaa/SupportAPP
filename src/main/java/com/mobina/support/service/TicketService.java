@@ -2,6 +2,8 @@ package com.mobina.support.service;
 
 import com.mobina.support.ai.KnowledgeAdvisor;
 import com.mobina.support.domain.MessageAuthor;
+import com.mobina.support.domain.MessageSource;
+import com.mobina.support.domain.RecordingRef;
 import com.mobina.support.domain.SolutionSuggestion;
 import com.mobina.support.domain.SuggestionDecision;
 import com.mobina.support.domain.Ticket;
@@ -36,6 +38,12 @@ public class TicketService {
 
     @Transactional
     public Ticket createTicket(String subject, String customerName, String customerContact, String firstMessage) {
+        return createTicket(subject, customerName, customerContact, firstMessage, MessageSource.TEXT);
+    }
+
+    @Transactional
+    public Ticket createTicket(String subject, String customerName, String customerContact,
+                               String firstMessage, MessageSource firstMessageSource) {
         Ticket ticket = new Ticket();
         ticket.setSubject(subject);
         ticket.setCustomerName(customerName);
@@ -43,13 +51,36 @@ public class TicketService {
         ticket.setStatus(TicketStatus.OPEN);
         ticket = ticketRepository.save(ticket);
         if (firstMessage != null && !firstMessage.isBlank()) {
-            addMessage(ticket.getId(), MessageAuthor.CUSTOMER, firstMessage);
+            addMessage(ticket.getId(), MessageAuthor.CUSTOMER, firstMessage, firstMessageSource);
         }
         return ticket;
     }
 
     @Transactional
+    public Ticket attachRecording(Long ticketId, String recordingId, String mimeType, Long durationSec) {
+        Ticket ticket = requireTicket(ticketId);
+        RecordingRef ref = new RecordingRef();
+        ref.setRecordingId(recordingId);
+        ref.setMimeType(mimeType);
+        ref.setDurationSec(durationSec);
+        ref.setTicket(ticket);
+        ticket.setRecordingRef(ref);
+        return ticketRepository.save(ticket);
+    }
+
+    @Transactional(readOnly = true)
+    public RecordingRef recordingOf(Long ticketId) {
+        Ticket ticket = requireTicket(ticketId);
+        return ticket.getRecordingRef();
+    }
+
+    @Transactional
     public TicketMessage addMessage(Long ticketId, MessageAuthor author, String content) {
+        return addMessage(ticketId, author, content, MessageSource.TEXT);
+    }
+
+    @Transactional
+    public TicketMessage addMessage(Long ticketId, MessageAuthor author, String content, MessageSource source) {
         Ticket ticket = requireTicket(ticketId);
         if (ticket.getStatus() == TicketStatus.CLOSED) {
             throw new IllegalStateException("Cannot add a message to a closed ticket.");
@@ -61,6 +92,7 @@ public class TicketService {
         message.setTicket(ticket);
         message.setAuthor(author);
         message.setContent(content);
+        message.setSource(source);
         return ticketMessageRepository.save(message);
     }
 
@@ -123,7 +155,8 @@ public class TicketService {
     }
 
     @Transactional
-    public SolutionSuggestion decideSuggestion(Long ticketId, Long suggestionId, SuggestionDecision decision) {
+    public SolutionSuggestion decideSuggestion(Long ticketId, Long suggestionId,
+                                               SuggestionDecision decision, String decidedBy) {
         requireTicket(ticketId);
         SolutionSuggestion sug = suggestionRepository.findById(suggestionId)
                 .orElseThrow(() -> new IllegalArgumentException("Suggestion not found: " + suggestionId));
@@ -132,6 +165,7 @@ public class TicketService {
         }
         sug.setDecision(decision);
         sug.setDecidedAt(Instant.now());
+        sug.setDecidedBy(decidedBy);
         return sug;
     }
 

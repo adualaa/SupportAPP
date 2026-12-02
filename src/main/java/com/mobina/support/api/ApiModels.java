@@ -1,6 +1,7 @@
 package com.mobina.support.api;
 
 import com.mobina.support.domain.MessageAuthor;
+import com.mobina.support.domain.MessageSource;
 import com.mobina.support.domain.SuggestionDecision;
 
 import java.time.Instant;
@@ -17,7 +18,7 @@ public final class ApiModels {
     public record CreateTicketRequest(String subject, String customerName, String customerContact) {
     }
 
-    public record AddMessageRequest(MessageAuthor author, String content) {
+    public record AddMessageRequest(MessageAuthor author, String content, MessageSource source) {
     }
 
     public record IngestCallRequest(
@@ -25,11 +26,13 @@ public final class ApiModels {
             String customerName,
             String subject,
             String transcript,
-            String recordingBase64
+            String recordingBase64,
+            String mimeType,
+            Long durationSec
     ) {
     }
 
-    public record DecideSuggestionRequest(SuggestionDecision decision) {
+    public record DecideSuggestionRequest(SuggestionDecision decision, String decidedBy) {
     }
 
     public record TicketSummary(
@@ -51,12 +54,13 @@ public final class ApiModels {
             String status,
             Instant createdAt,
             Instant updatedAt,
+            RecordingView recording,
             List<MessageView> messages,
             List<SuggestionView> suggestions
     ) {
     }
 
-    public record MessageView(Long id, String author, String content, Instant createdAt) {
+    public record MessageView(Long id, String author, String content, String source, Instant createdAt) {
     }
 
     public record SuggestionView(
@@ -65,7 +69,18 @@ public final class ApiModels {
             double score,
             String summary,
             String decision,
+            String decidedBy,
             Instant decidedAt
+    ) {
+    }
+
+    public record RecordingView(
+            Long id,
+            String recordingId,
+            String mimeType,
+            Long durationSec,
+            boolean transcribed,
+            Instant archivedAt
     ) {
     }
 

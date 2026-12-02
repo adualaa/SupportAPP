@@ -39,6 +39,10 @@ public class Ticket {
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SolutionSuggestion> suggestions = new ArrayList<>();
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "recording_ref_id")
+    private RecordingRef recordingRef;
+
     @PrePersist
     void prePersist() {
         Instant now = Instant.now();
@@ -105,5 +109,13 @@ public class Ticket {
 
     public List<SolutionSuggestion> getSuggestions() {
         return suggestions;
+    }
+
+    public RecordingRef getRecordingRef() {
+        return recordingRef;
+    }
+
+    public void setRecordingRef(RecordingRef recordingRef) {
+        this.recordingRef = recordingRef;
     }
 }

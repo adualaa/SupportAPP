@@ -35,6 +35,9 @@ public class SolutionSuggestion {
 
     private Instant decidedAt;
 
+    @Column(length = 100)
+    private String decidedBy;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -97,6 +100,14 @@ public class SolutionSuggestion {
 
     public void setDecidedAt(Instant decidedAt) {
         this.decidedAt = decidedAt;
+    }
+
+    public String getDecidedBy() {
+        return decidedBy;
+    }
+
+    public void setDecidedBy(String decidedBy) {
+        this.decidedBy = decidedBy;
     }
 
     public Instant getCreatedAt() {

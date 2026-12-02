@@ -22,6 +22,10 @@ public class TicketMessage {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MessageSource source = MessageSource.TEXT;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -60,6 +64,14 @@ public class TicketMessage {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public MessageSource getSource() {
+        return source;
+    }
+
+    public void setSource(MessageSource source) {
+        this.source = source;
     }
 
     public Instant getCreatedAt() {
