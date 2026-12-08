@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupportAPP</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <h1>SupportAPP</h1>
+        <p class="subtitle">Ticketing, call ingestion &amp; self-service knowledge</p>
+    </header>
+
+    <main>
+        <section class="panel" id="create-panel">
+            <h2>New ticket</h2>
+            <form id="create-form">
+                <label>Subject <input type="text" name="subject" required></label>
+                <label>Customer name <input type="text" name="customerName" required></label>
+                <label>Customer contact <input type="text" name="customerContact" required></label>
+                <label>First message <textarea name="firstMessage" rows="2"></textarea></label>
+                <button type="submit">Create ticket</button>
+            </form>
+        </section>
+
+        <section class="panel" id="list-panel">
+            <h2>Tickets</h2>
+            <div class="filters">
+                <label>Status
+                    <select id="status-filter">
+                        <option value="">All</option>
+                        <option value="OPEN">Open</option>
+                        <option value="IN_PROGRESS">In progress</option>
+                        <option value="RESOLVED">Resolved</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
+                </label>
+                <button id="refresh">Refresh</button>
+            </div>
+            <ul id="ticket-list" class="ticket-list"></ul>
+        </section>
+
+        <section class="panel hidden" id="detail-panel">
+            <button id="back">&larr; Back to list</button>
+            <h2 id="detail-subject"></h2>
+            <p id="detail-meta" class="meta"></p>
+            <ul id="message-list" class="message-list"></ul>
+            <form id="reply-form">
+                <textarea name="content" rows="2" placeholder="Add a reply..." required></textarea>
+                <select name="author">
+                    <option value="AGENT">Agent</option>
+                    <option value="CUSTOMER">Customer</option>
+                    <option value="SYSTEM">System</option>
+                </select>
+                <button type="submit">Send</button>
+            </form>
+            <h3>Suggested solutions</h3>
+            <ul id="suggestion-list" class="suggestion-list"></ul>
+            <div class="actions">
+                <button id="resolve">Resolve</button>
+                <button id="close">Close</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+</html>
